@@ -4,3 +4,6 @@ export * from './Chip';
 export * from './Input';
 export * from './Screen';
 export * from './Text';
+export * from './Logo';
+export * from './AuthShell';
+export * from './SetupNeeded';

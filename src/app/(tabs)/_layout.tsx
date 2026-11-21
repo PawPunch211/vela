@@ -23,7 +23,7 @@ export default function TabsLayout() {
         tabBarStyle: styles.bar,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home-outline', 'home') }} />
+      <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon('home-outline', 'home') }} />
       <Tabs.Screen name="wardrobe" options={{ title: 'Wardrobe', tabBarIcon: icon('shirt-outline', 'shirt') }} />
       <Tabs.Screen
         name="create"
