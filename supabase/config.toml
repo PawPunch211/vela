@@ -1,0 +1,6 @@
+# Minimal Supabase CLI config. All other settings use the CLI defaults.
+project_id = "vela"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
