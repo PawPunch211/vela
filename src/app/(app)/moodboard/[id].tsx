@@ -12,7 +12,7 @@ import { colors, fonts, radius } from '@/theme';
 
 type Board = { id: string; title: string; theme: string | null; is_public: boolean };
 type Item = { id: string; image_path: string | null; wardrobe_item: { image_path: string } | null; note: string | null };
-const THEMES = ['fashion', 'hair', 'makeup', 'skincare', 'lifestyle'] as const;
+const THEMES = { fashion: 'Mode', hair: 'Haar', makeup: 'Make-up', skincare: 'Skincare', lifestyle: 'Lifestyle' } as const;
 
 export default function Moodboard() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -78,7 +78,7 @@ export default function Moodboard() {
       <Header title="Moodboard" />
       <Input value={title} onChangeText={setTitle} onBlur={() => title.trim() && save({ title: title.trim() })} style={{ fontFamily: fonts.serif, fontSize: 26 }} accessibilityLabel="Titel" />
       <View style={styles.wrap}>
-        {THEMES.map((t) => <Chip key={t} label={t} selected={board.theme === t} onPress={() => save({ theme: t })} />)}
+        {(Object.keys(THEMES) as (keyof typeof THEMES)[]).map((t) => <Chip key={t} label={THEMES[t]} selected={board.theme === t} onPress={() => save({ theme: t })} />)}
       </View>
 
       <View style={styles.grid}>

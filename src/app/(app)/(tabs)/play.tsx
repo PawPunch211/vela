@@ -135,6 +135,7 @@ function Game({ title, text, icon, from, to, onPress }: { title: string; text: s
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.game, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
       <LinearGradient colors={[from, to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(59,42,32,0.05)', 'rgba(59,42,32,0.55)']} style={StyleSheet.absoluteFill} />
       <Ionicons name={icon} size={26} color={colors.ivory} />
       <View>
         <Text style={styles.gameTitle}>{title}</Text>
