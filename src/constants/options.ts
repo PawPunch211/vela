@@ -73,3 +73,7 @@ export const INTERESTS = [
   'Fashion trends', 'Sustainable fashion', 'Vintage', 'Beauty', 'Hair', 'Skincare', 'Make-up',
   'Lifestyle', 'Travel', 'Workwear', 'Wedding guest', 'Fitness', 'Interior',
 ] as const;
+
+export const OCCASIONS = [
+  'Werk', 'Weekend', 'Date night', 'Diner', 'Feest', 'Bruiloft', 'Vakantie', 'Sporten', 'Sollicitatie', 'Brunch',
+] as const;

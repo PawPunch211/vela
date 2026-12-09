@@ -22,13 +22,13 @@ export function openShop(url: string) {
  * A real product from the `products` table (affiliate feed). Always shows
  * photo, name, brand, price, shop and the purchase link — nothing is made up.
  */
-export function ProductCard({ product, width = 160 }: { product: Product; width?: number }) {
+export function ProductCard({ product, width }: { product: Product; width?: number }) {
   return (
     <Pressable
       onPress={() => openShop(product.product_url)}
       accessibilityRole="link"
       accessibilityLabel={`${product.brand} ${product.name}, ${formatPrice(product.price, product.currency)}, bij ${product.shop_name}`}
-      style={({ pressed }) => [styles.card, { width, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+      style={({ pressed }) => [styles.card, { width: width ?? '100%', transform: [{ scale: pressed ? 0.98 : 1 }] }]}
     >
       <Image source={{ uri: product.image_url }} style={styles.image} contentFit="cover" transition={200} />
       <View style={styles.body}>
