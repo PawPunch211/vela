@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Button, Card, Chip, Screen, Text } from '@/components';
 import { useAuth } from '@/lib/auth';
@@ -13,6 +14,35 @@ export default function ProfileScreen() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const name = profile?.display_name || profile?.username || '';
+  type Mini = { id: string; username: string | null; display_name: string | null };
+  const [requests, setRequests] = useState<Mini[]>([]);
+  const [blocked, setBlocked] = useState<Mini[]>([]);
+
+  const loadSocial = useCallback(async () => {
+    if (!session) return;
+    const [{ data: r }, { data: b }] = await Promise.all([
+      supabase.from('follows').select('follower:profiles!follows_follower_id_fkey(id, username, display_name)')
+        .eq('following_id', session.user.id).eq('status', 'pending'),
+      supabase.from('blocks').select('blocked:profiles!blocks_blocked_id_fkey(id, username, display_name)')
+        .eq('blocker_id', session.user.id),
+    ]);
+    setRequests(((r ?? []) as unknown as { follower: Mini }[]).map((x) => x.follower).filter(Boolean));
+    setBlocked(((b ?? []) as unknown as { blocked: Mini }[]).map((x) => x.blocked).filter(Boolean));
+  }, [session]);
+
+  useFocusEffect(useCallback(() => { loadSocial(); refresh(); }, [loadSocial]));
+
+  const answerRequest = async (followerId: string, accept: boolean) => {
+    const q = supabase.from('follows');
+    if (accept) await q.update({ status: 'accepted' }).eq('follower_id', followerId).eq('following_id', session!.user.id);
+    else await q.delete().eq('follower_id', followerId).eq('following_id', session!.user.id);
+    loadSocial();
+  };
+
+  const unblockUser = async (userId: string) => {
+    await supabase.from('blocks').delete().eq('blocker_id', session!.user.id).eq('blocked_id', userId);
+    loadSocial();
+  };
 
   const setPrivate = async (is_private: boolean) => {
     await supabase.from('profiles').update({ is_private }).eq('id', session!.user.id);
@@ -66,6 +96,30 @@ export default function ProfileScreen() {
         <Section label="Interesses" values={styleProfile?.interests} />
       </Card>
 
+      <View style={styles.links}>
+        <LinkRow icon="people-outline" label="Community" onPress={() => router.push('/community')} />
+        <LinkRow icon="gift-outline" label="Punten & rewards" onPress={() => router.push('/rewards')} />
+        <LinkRow icon="flower-outline" label="Beauty & lifestyle" onPress={() => router.push('/beauty')} />
+        <LinkRow icon="bookmark-outline" label="Bewaarde outfits" onPress={() => router.push('/outfits')} />
+      </View>
+
+      {requests.length ? (
+        <>
+          <Text variant="label" style={styles.sectionLabel}>Volgverzoeken</Text>
+          <Card style={{ gap: 12 }}>
+            {requests.map((u) => (
+              <View key={u.id} style={styles.rowBetween}>
+                <Text style={{ flex: 1 }}>@{u.username}</Text>
+                <Button title="Accepteren" onPress={() => answerRequest(u.id, true)} style={{ minHeight: 38, paddingHorizontal: 14 }} />
+                <Pressable onPress={() => answerRequest(u.id, false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Weigeren">
+                  <Ionicons name="close" size={22} color={colors.taupe} />
+                </Pressable>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
       <Text variant="label" style={styles.sectionLabel}>Privacy</Text>
       <Card style={{ gap: 4 }}>
         <View style={styles.rowBetween}>
@@ -87,6 +141,22 @@ export default function ProfileScreen() {
         </Text>
       </Card>
 
+      {blocked.length ? (
+        <>
+          <Text variant="label" style={styles.sectionLabel}>Geblokkeerde accounts</Text>
+          <Card style={{ gap: 12 }}>
+            {blocked.map((u) => (
+              <View key={u.id} style={styles.rowBetween}>
+                <Text style={{ flex: 1 }}>@{u.username}</Text>
+                <Pressable onPress={() => unblockUser(u.id)} hitSlop={10} accessibilityRole="button">
+                  <Text style={{ fontFamily: fonts.sansSemiBold, textDecorationLine: 'underline' }}>Deblokkeren</Text>
+                </Pressable>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
       <Text variant="label" style={styles.sectionLabel}>Account</Text>
       <View style={{ gap: 12 }}>
         <Text variant="small">Ingelogd als {session?.user.email}</Text>
@@ -95,6 +165,16 @@ export default function ProfileScreen() {
         {error ? <Text color={colors.danger}>{error}</Text> : null}
       </View>
     </Screen>
+  );
+}
+
+function LinkRow({ icon, label, onPress }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={styles.linkRow} accessibilityRole="button">
+      <Ionicons name={icon} size={20} color={colors.chocolate} />
+      <Text style={{ flex: 1, fontFamily: fonts.sansMedium }}>{label}</Text>
+      <Ionicons name="chevron-forward" size={18} color={colors.taupe} />
+    </Pressable>
   );
 }
 
@@ -123,4 +203,6 @@ const styles = StyleSheet.create({
   },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   sectionLabel: { marginTop: 32, marginBottom: 12 },
+  links: { marginTop: 24, borderRadius: radius.lg, backgroundColor: colors.white, overflow: 'hidden' },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.sand },
 });

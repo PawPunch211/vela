@@ -170,3 +170,11 @@ grant execute on function public.profile_stats(uuid) to authenticated;
 
 -- Seed a few guess-the-brand style questions only via the dashboard (they need
 -- real, licensed images). Nothing is seeded here on purpose.
+
+-- The blocker may still see the basic profile of people they blocked
+-- (so they can find them in "Geblokkeerde accounts" and unblock).
+drop policy "profiles: read" on public.profiles;
+create policy "profiles: read" on public.profiles for select to authenticated
+  using (id = auth.uid()
+         or not public.is_blocked(auth.uid(), id)
+         or exists (select 1 from public.blocks b where b.blocker_id = auth.uid() and b.blocked_id = profiles.id));
