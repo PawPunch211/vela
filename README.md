@@ -35,7 +35,10 @@ De database-opzet staat in `supabase/migrations/`. Daarin staan alle tabellen, d
 1. Ga in Supabase naar **SQL Editor** → **New query**.
 2. Open het bestand `supabase/migrations/20261121000001_init_schema.sql`, kopieer **alles** en plak het in de editor.
 3. Klik op **Run**. Je moet "Success" zien.
-4. Doe hetzelfde met `supabase/seed.sql` (dit zet een paar challenges en quizvragen klaar).
+4. Doe precies hetzelfde met het tweede bestand: `supabase/migrations/20261209000001_play_and_community.sql`.
+5. Doe hetzelfde met `supabase/seed.sql` (dit zet een paar challenges en quizvragen klaar).
+
+Volgorde is belangrijk: eerst bestand 1, dan bestand 2, dan de seed. Elk bestand maar één keer.
 
 **Of via de terminal (voor later, als er meer migraties bijkomen):**
 
@@ -91,9 +94,14 @@ Ze staan in `supabase/functions/`:
 
 | Functie | Wat doet hij? |
 | --- | --- |
+| `analyze-clothing` | Kijkt naar een foto uit je kast en vult categorie, kleur, materiaal en stijl in. Een merk alleen als het echt leesbaar op een label staat. |
+| `style-studio` | Maakt 3 outfits (Create) of de outfit van vandaag (Home). Gebruikt alleen jouw kleding en echte producten uit de tabel `products`; de server controleert elk item. |
+| `beauty-advice` | Haar-, make-up- en skincare-advies. Noemt nooit merken of producten en stelt geen diagnoses. |
 | `delete-account` | Verwijdert een account met alle foto's en gegevens (verplicht voor de App Store en Google Play). |
 
-Er komen er meer bij (kleding herkennen, outfits maken, quiz-punten). Die installeer je op dezelfde manier.
+Elke AI-functie heeft een daglimiet per gebruiker (bijv. 20 Style Studio-aanvragen per dag), zodat je kosten voorspelbaar blijven. Je kunt die aanpassen in `supabase/functions/_shared/limits.ts`.
+
+De AI gebruikt het model Claude Opus 5.5. Mocht het model een vraag weigeren, dan probeert Anthropic automatisch een ander model (zie `supabase/functions/_shared/claude.ts`).
 
 **Eenmalig:**
 
@@ -111,13 +119,15 @@ npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 Of via de website: **Edge Functions** → **Secrets** → **Add new secret**.
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` en `SUPABASE_SERVICE_ROLE_KEY` zet Supabase er zelf al in; die hoef je niet toe te voegen.
 
-**Functies uploaden:**
+**Functies uploaden (alles in één keer):**
 
 ```bash
-npx supabase functions deploy delete-account
+npx supabase functions deploy
 ```
 
-Of alles in één keer: `npx supabase functions deploy`.
+Of één tegelijk, bijvoorbeeld: `npx supabase functions deploy style-studio`.
+
+Werkt de AI niet? Kijk in Supabase bij **Edge Functions** → kies de functie → **Logs**. Daar staat de foutmelding.
 
 ## Stap 6 — De app starten
 
@@ -144,10 +154,19 @@ Zie je een scherm "Nog één stap"? Dan ontbreekt het `.env`-bestand of klopt er
 - **Melden en blokkeren:** tabellen `reports` en `blocks`. Wie je blokkeert, ziet je posts niet meer en volgrelaties worden verwijderd.
 - **Quiz-antwoorden** staan in een aparte tabel die de app niet kan lezen; de server controleert ze.
 - **Foto's** staan in privé-opslag, per gebruiker in een eigen map.
+- **Weer:** alleen als de gebruiker dat aanzet. De app haalt het weer op bij Open-Meteo (gratis, geen sleutel) met een afgeronde locatie (ongeveer 1 km).
 
 ### Beheer (voor jou als eigenaar)
 
-Challenges, quizvragen, beloningen, winacties en producten voeg je toe via **Table Editor** in Supabase (daar werk je met beheerrechten). Meldingen uit `reports` bekijk je daar ook; een post verbergen doe je door `is_hidden` op `true` te zetten.
+Alles hieronder doe je in Supabase via **Table Editor** (daar werk je met beheerrechten).
+
+- **Producten** (`products`): alleen uit affiliatefeeds (bijv. Awin, TradeTracker, Daisycon). Je kunt een CSV-export van je feed importeren via **Insert → Import data from CSV**. Verplichte kolommen: `feed_source`, `external_id`, `name`, `brand`, `price`, `currency`, `image_url`, `product_url` (de affiliatelink), `shop_name`. Handig: `category` (top, bottom, dress, outerwear, shoes, bag, accessory, jewelry), `colors` en `styles` (bijv. `{"Old Money","Classic"}`), `in_stock`. Zolang deze tabel leeg is, maakt de app outfits alleen uit de eigen kast en toont geen producten.
+- **Challenges** (`challenges`): titel, beschrijving, `kind` (style, wardrobe, community of style_this_item) en `points`.
+- **Quizvragen**: zet de vraag in `quiz_questions` (`kind` = fashion_quiz of guess_the_brand, `options` bijv. `{"Katoen","Vlas","Zijde"}`) en het goede antwoord in `quiz_answers` (`correct_index`: 0 = eerste optie). Voor Guess the Brand heb je beelden nodig waarvoor je rechten hebt (`image_url`).
+- **Outfit battles** (`battles`): kies twee posts (`post_a`, `post_b`), een titel en `ends_at`.
+- **Beloningen** (`rewards`): titel, `cost_points`, eventueel `stock`. Inwisselingen zie je in `reward_redemptions`.
+- **Winacties** (`giveaways`): blijven onzichtbaar tot je `legal_approved` op `true` zet. Doe dat pas na juridische controle en vul `terms_url` in met de actievoorwaarden. Meedoen is altijd gratis.
+- **Meldingen** (`reports`): bekijk ze regelmatig. Een post verbergen: zet `is_hidden` op `true` in `posts`. Zet de `status` van de melding daarna op `actioned` of `dismissed`.
 
 ---
 
@@ -157,9 +176,16 @@ Challenges, quizvragen, beloningen, winacties en producten voeg je toe via **Tab
 src/
   app/                  Schermen (Expo Router: elk bestand is een scherm)
     (auth)/             Welkom, registreren, inloggen, wachtwoord vergeten
-    (tabs)/             Home, Wardrobe, Create, Play, Profile
     onboarding.tsx      Stijlprofiel instellen (9 stappen)
-    edit-profile.tsx    Stijlprofiel later aanpassen
+    (app)/              Alles voor ingelogde gebruikers (beveiligd)
+      (tabs)/           Home, Wardrobe, Create, Play, Profile
+      wardrobe/         Item toevoegen en bekijken
+      outfit/           Outfit bekijken (eigen kleding + producten)
+      community/        Feed en delen
+      user/             Profiel van iemand anders (volgen, melden, blokkeren)
+      play/quiz.tsx     Fashion Quiz en Guess the Brand
+      rewards.tsx       Punten, beloningen, winacties
+      beauty.tsx        Haar-, make-up- en skincare-advies, moodboards
   components/           Knoppen, kaarten, invoervelden, enz.
   features/             Logica per onderdeel (bijv. style-profile)
   lib/                  Supabase-koppeling, inlogstatus, types
