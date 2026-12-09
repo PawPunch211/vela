@@ -178,3 +178,11 @@ create policy "profiles: read" on public.profiles for select to authenticated
   using (id = auth.uid()
          or not public.is_blocked(auth.uid(), id)
          or exists (select 1 from public.blocks b where b.blocker_id = auth.uid() and b.blocked_id = profiles.id));
+
+-- Moodboard items may only reference the user's own wardrobe items.
+drop policy "moodboard_items: insert own" on public.moodboard_items;
+create policy "moodboard_items: insert own" on public.moodboard_items for insert to authenticated
+  with check (user_id = auth.uid()
+              and exists (select 1 from public.moodboards m where m.id = moodboard_id and m.user_id = auth.uid())
+              and (wardrobe_item_id is null
+                   or exists (select 1 from public.wardrobe_items w where w.id = wardrobe_item_id and w.user_id = auth.uid())));
