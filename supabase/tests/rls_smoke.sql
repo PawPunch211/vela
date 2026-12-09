@@ -54,3 +54,25 @@ set role authenticated;
 select redeem_reward((select id from rewards limit 1)) is not null as ok;
 select redeem_reward((select id from rewards limit 1));
 select points from profiles where id=auth.uid();
+
+-- ---- play & community (migration 2) ----
+reset role;
+insert into auth.users (id, email) values ('44444444-4444-4444-4444-444444444444','c@x');
+insert into posts (id, user_id, image_path) values ('55555555-5555-5555-5555-555555555555','44444444-4444-4444-4444-444444444444','4444/p.jpg');
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222', false);
+\echo '--- like public post -> like_count 1'
+insert into likes (post_id) values ('55555555-5555-5555-5555-555555555555');
+select like_count from posts where id='55555555-5555-5555-5555-555555555555';
+\echo '--- cannot set like_count (expect permission denied)'
+update posts set like_count = 999 where id='55555555-5555-5555-5555-555555555555';
+\echo '--- quiz: wrong then again (no points), points unchanged'
+select answer_quiz((select id from quiz_questions where question like 'Which fabric%'), 0)->>'correct' as first_try;
+select answer_quiz((select id from quiz_questions where question like 'Which fabric%'), 1)->>'already_answered' as second_try;
+\echo '--- quiz: correct answer gives 5 points'
+select (answer_quiz((select id from quiz_questions where question like 'Which neckline%'), 2))->>'points_awarded' as pts;
+\echo '--- challenge entry gives points'
+insert into challenge_entries (challenge_id) values ((select id from challenges where title='Monochrome Monday'));
+select points from profiles where id = auth.uid();
+\echo '--- stats'
+select profile_stats('44444444-4444-4444-4444-444444444444');
