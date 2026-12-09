@@ -34,10 +34,12 @@ export default function HomeScreen() {
   const [making, setMaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const userId = profile?.id;
+  const myStyles = styleProfile?.styles;
+
   const load = useCallback(async () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const userId = profile?.id;
     const [d, r, p, c] = await Promise.all([
       supabase.from('outfits').select(OUTFIT_SELECT).eq('user_id', userId!).eq('source', 'daily')
         .gte('created_at', today.toISOString()).order('created_at', { ascending: false }).limit(1),
@@ -53,10 +55,10 @@ export default function HomeScreen() {
     // Products only from the affiliate feed table — matching the user's styles when possible.
     let pr = supabase.from('products').select('id, name, brand, price, currency, image_url, product_url, shop_name, category')
       .eq('in_stock', true).order('updated_at', { ascending: false }).limit(10);
-    if (styleProfile?.styles.length) pr = pr.overlaps('styles', styleProfile.styles);
+    if (myStyles?.length) pr = pr.overlaps('styles', myStyles);
     const { data: prods } = await pr;
     setProducts((prods as Product[]) ?? []);
-  }, [profile?.id, styleProfile?.styles]);
+  }, [userId, myStyles]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 

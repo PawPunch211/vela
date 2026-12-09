@@ -64,6 +64,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [loadProfile]);
 
+  const userId = session?.user.id;
+  const refresh = useCallback(() => loadProfile(userId), [loadProfile, userId]);
+
   const value = useMemo<AuthState>(
     () => ({
       initialized,
@@ -71,14 +74,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profile,
       styleProfile,
       profileLoading: !!session && loadedFor !== session.user.id,
-      refresh: () => loadProfile(session?.user.id),
+      refresh,
       signOut: async () => {
         await supabase.auth.signOut();
         setProfile(null);
         setStyleProfile(null);
       },
     }),
-    [initialized, session, profile, styleProfile, loadedFor, loadProfile],
+    [initialized, session, profile, styleProfile, loadedFor, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

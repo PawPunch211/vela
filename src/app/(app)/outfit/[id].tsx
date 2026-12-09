@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Button, Header, ProductCard, Screen, StorageImage, Text } from '@/components';
 import { CATEGORY_LABELS } from '@/constants/wardrobe';
@@ -22,9 +22,7 @@ export default function OutfitDetail() {
     setLoaded(true);
   }, [id]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   if (!outfit) {
     return (

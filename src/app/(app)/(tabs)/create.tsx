@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { Button, Card, Chip, Screen, StorageImage, Text } from '@/components';
@@ -26,10 +26,14 @@ export default function StyleStudio() {
   const [outfits, setOutfits] = useState<Outfit[]>([]);
   const [noProducts, setNoProducts] = useState(false);
 
-  useEffect(() => {
+  // The tab stays mounted, so follow new params (e.g. "Style dit item") during render.
+  const paramKey = `${params.item ?? ''}|${params.style ?? ''}`;
+  const [seenParams, setSeenParams] = useState(paramKey);
+  if (paramKey !== seenParams) {
+    setSeenParams(paramKey);
     if (params.item) setItemId(params.item);
     if (params.style) setStyle(params.style);
-  }, [params.item, params.style]);
+  }
 
   const uploadNew = async () => {
     setError(null);

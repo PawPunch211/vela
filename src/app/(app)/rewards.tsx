@@ -44,7 +44,7 @@ export default function Rewards() {
     setHistory((h as Ledger[]) ?? []);
   }, [myId]);
 
-  useFocusEffect(useCallback(() => { load(); refresh(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); refresh(); }, [load, refresh]));
 
   const redeem = async (r: Reward) => {
     if (!(await confirm('Reward inwisselen?', `${r.title} kost ${r.cost_points} punten.`, 'Inwisselen'))) return;

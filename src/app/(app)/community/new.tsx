@@ -68,7 +68,7 @@ export default function NewPost() {
         <Input label="Bijschrift" value={caption} onChangeText={setCaption} placeholder="Vertel iets over je look…" multiline maxLength={500} />
       </View>
       <Text variant="small" style={{ marginTop: 12 }}>
-        Deel alleen foto's die je zelf hebt gemaakt. Ongepaste inhoud wordt verwijderd.
+        Deel alleen foto’s die je zelf hebt gemaakt. Ongepaste inhoud wordt verwijderd.
       </Text>
       {error ? <Text color={colors.danger} style={{ marginTop: 12 }}>{error}</Text> : null}
       <Button title="Delen" onPress={share} loading={busy} disabled={!uri} style={{ marginTop: 20 }} />

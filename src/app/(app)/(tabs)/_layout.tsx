@@ -6,9 +6,10 @@ import { colors, fonts, shadow } from '@/theme';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 function icon(name: IconName, activeName: IconName) {
-  return ({ focused, color }: { focused: boolean; color: ColorValue }) => (
-    <Ionicons name={focused ? activeName : name} size={22} color={color as string} />
-  );
+  function TabIcon({ focused, color }: { focused: boolean; color: ColorValue }) {
+    return <Ionicons name={focused ? activeName : name} size={22} color={color as string} />;
+  }
+  return TabIcon;
 }
 
 export default function TabsLayout() {

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Button, Chip, Header, Input, Screen, StorageImage, Text } from '@/components';
 import { useWardrobe } from '@/features/wardrobe/useWardrobe';
@@ -34,7 +34,7 @@ export default function Moodboard() {
     setItems((i as unknown as Item[]) ?? []);
   }, [id]);
 
-  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   if (!board) return <Screen><Header /></Screen>;
 
@@ -66,7 +66,7 @@ export default function Moodboard() {
   };
 
   const removeBoard = async () => {
-    if (!(await confirm('Moodboard verwijderen?', 'Het moodboard en de foto\'s erin worden verwijderd.', 'Verwijderen', true))) return;
+    if (!(await confirm('Moodboard verwijderen?', 'Het moodboard en de foto’s erin worden verwijderd.', 'Verwijderen', true))) return;
     const paths = items.map((i) => i.image_path).filter(Boolean) as string[];
     await supabase.from('moodboards').delete().eq('id', board.id);
     if (paths.length) await supabase.storage.from('moodboards').remove(paths);
@@ -95,7 +95,7 @@ export default function Moodboard() {
           </View>
         ))}
       </View>
-      {items.length === 0 ? <Text variant="small" center style={{ marginVertical: 20 }}>Voeg foto's of items uit je kast toe.</Text> : null}
+      {items.length === 0 ? <Text variant="small" center style={{ marginVertical: 20 }}>Voeg foto’s of items uit je kast toe.</Text> : null}
 
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
         <Button title="Foto" variant="secondary" onPress={addPhoto} loading={busy} style={{ flex: 1 }} />

@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Button, Card, Chip, Screen, Text } from '@/components';
@@ -30,7 +29,7 @@ export default function ProfileScreen() {
     setBlocked(((b ?? []) as unknown as { blocked: Mini }[]).map((x) => x.blocked).filter(Boolean));
   }, [session]);
 
-  useFocusEffect(useCallback(() => { loadSocial(); refresh(); }, [loadSocial]));
+  useFocusEffect(useCallback(() => { loadSocial(); refresh(); }, [loadSocial, refresh]));
 
   const answerRequest = async (followerId: string, accept: boolean) => {
     const q = supabase.from('follows');

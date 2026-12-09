@@ -43,7 +43,7 @@ export default function PlayScreen() {
     }
   }, [myId]);
 
-  useFocusEffect(useCallback(() => { load(); refresh(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); refresh(); }, [load, refresh]));
 
   const vote = async (battleId: string, choice: 'a' | 'b') => {
     const { error } = await supabase.from('battle_votes').insert({ battle_id: battleId, choice });

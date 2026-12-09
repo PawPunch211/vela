@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Button, Card, Header, Screen, Text } from '@/components';
 import { ModerationSheet } from '@/features/community/ModerationSheet';
@@ -37,10 +37,10 @@ export default function UserProfile() {
     load({ userId: id });
   }, [id, myId, load]);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (id === myId) router.replace('/profile');
     else loadAll();
-  }, [id, myId, loadAll]);
+  }, [id, myId, loadAll]));
 
   if (!profile) {
     return (
