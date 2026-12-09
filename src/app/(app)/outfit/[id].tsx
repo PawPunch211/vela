@@ -11,7 +11,7 @@ import { OUTFIT_SELECT, type Outfit } from '@/lib/types';
 import { colors, radius, shadow } from '@/theme';
 
 export default function OutfitDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, challenge } = useLocalSearchParams<{ id: string; challenge?: string }>();
   const { session } = useAuth();
   const [outfit, setOutfit] = useState<Outfit | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -109,7 +109,11 @@ export default function OutfitDetail() {
       {mine ? (
         <View style={{ gap: 12, marginTop: 32 }}>
           {own.length ? <Button title="Ik draag dit vandaag" onPress={wearToday} /> : null}
-          <Button title="Deel in de community" variant="secondary" onPress={() => router.push({ pathname: '/community/new', params: { outfit: outfit.id } })} />
+          <Button
+            title={challenge ? 'Doe mee aan de challenge' : 'Deel in de community'}
+            variant={challenge ? 'primary' : 'secondary'}
+            onPress={() => router.push({ pathname: '/community/new', params: challenge ? { outfit: outfit.id, challenge } : { outfit: outfit.id } })}
+          />
           <Button title="Verwijderen" variant="danger" onPress={remove} />
         </View>
       ) : null}

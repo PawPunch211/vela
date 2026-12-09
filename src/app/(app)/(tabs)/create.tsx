@@ -14,7 +14,7 @@ import { OUTFIT_SELECT, type Budget, type Outfit } from '@/lib/types';
 import { colors, fonts, radius } from '@/theme';
 
 export default function StyleStudio() {
-  const params = useLocalSearchParams<{ item?: string; style?: string }>();
+  const params = useLocalSearchParams<{ item?: string; style?: string; challenge?: string }>();
   const { session, styleProfile } = useAuth();
   const { items, reload } = useWardrobe();
   const [itemId, setItemId] = useState<string | null>(params.item ?? null);
@@ -74,6 +74,9 @@ export default function StyleStudio() {
       <View style={{ marginTop: 16, gap: 6 }}>
         <Text variant="label">Create</Text>
         <Text variant="display">Style Studio</Text>
+        {params.challenge ? (
+          <Card tone="champagne"><Text variant="small">Challenge: maak een look en deel hem om mee te doen.</Text></Card>
+        ) : null}
         <Text color={colors.muted}>Kies een item, stijl, gelegenheid en budget. Wij maken 3 complete looks met jouw kleding en nieuwe items.</Text>
       </View>
 
@@ -137,7 +140,7 @@ export default function StyleStudio() {
           ) : null}
           {outfits.map((o, i) => (
             <Animated.View key={o.id} entering={FadeInUp.delay(i * 120)}>
-              <OutfitCard outfit={o} onPress={() => router.push({ pathname: '/outfit/[id]', params: { id: o.id } })} />
+              <OutfitCard outfit={o} onPress={() => router.push({ pathname: '/outfit/[id]', params: params.challenge ? { id: o.id, challenge: params.challenge } : { id: o.id } })} />
             </Animated.View>
           ))}
         </View>
