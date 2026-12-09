@@ -65,3 +65,53 @@ export type Product = {
   shop_name: string;
   category: string | null;
 };
+
+export type OutfitItemRow = {
+  id: string;
+  slot: string | null;
+  note: string | null;
+  position: number;
+  wardrobe_item: WardrobeItem | null;
+  product: Product | null;
+};
+
+export type Outfit = {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  occasion: string | null;
+  style: string | null;
+  budget: string | null;
+  source: 'manual' | 'studio' | 'daily';
+  saved: boolean;
+  created_at: string;
+  outfit_items?: OutfitItemRow[];
+};
+
+/** Columns to select for an outfit with its items (own wardrobe or feed products only). */
+export const OUTFIT_SELECT =
+  '*, outfit_items(id, slot, note, position, wardrobe_item:wardrobe_items(*), product:products(id, name, brand, price, currency, image_url, product_url, shop_name, category))';
+
+export type Post = {
+  id: string;
+  user_id: string;
+  outfit_id: string | null;
+  image_path: string;
+  caption: string | null;
+  like_count: number;
+  created_at: string;
+  author?: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_path'> | null;
+};
+
+export const POST_SELECT = '*, author:profiles!posts_user_id_fkey(id, username, display_name, avatar_path)';
+
+export type Challenge = {
+  id: string;
+  title: string;
+  description: string;
+  kind: 'style' | 'wardrobe' | 'community' | 'style_this_item';
+  image_url: string | null;
+  points: number;
+  ends_at: string | null;
+};
